@@ -140,6 +140,16 @@ TIMEOUT_WAITING_ACTIONS=300 # 5 minutes
 #MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM=1
 #MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM_METHOD=write64
 #MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_TIMEOUT=60s
+#
+# Extra options appended to every "podman run" (base and nested containers).
+#PODMAN_RUN_EXTRA_OPTIONS="--init"
+#
+# Extra volume mounts appended to the base container "podman run"
+# (space separated -v arguments).
+#MEMORY_EXHAUSTION_BASE_CONTAINER_EXTRA_MOUNTS="-v /path/on/host:/test:ro"
+#
+# Command executed by the base container (default: sleep infinity).
+#MEMORY_EXHAUSTION_BASE_CONTAINER_COMMAND="/test/loop-with-trap.sh"
 ###############################################################################
 
 ###########################################################

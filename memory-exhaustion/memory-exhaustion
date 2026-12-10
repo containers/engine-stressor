@@ -71,6 +71,8 @@ start_initial_container() {
     PODMAN_CMD="sudo podman run -d --privileged \
     --name \"$MEMORY_EXHAUSTION_BASE_CONTAINER_NAME\" \
     --replace \
+    ${PODMAN_RUN_EXTRA_OPTIONS:-} \
+    ${MEMORY_EXHAUSTION_BASE_CONTAINER_EXTRA_MOUNTS:-} \
     -v /etc/containers/networks:/etc/containers/networks:ro \
     -v /mnt/container_mem_test:/mnt/test_volume \
     $VOLUME_OPTS \
@@ -81,7 +83,7 @@ start_initial_container() {
     -e MEMORY_EXHAUSTION_BASE_CONTAINER_THRESHOLD_PERCENT=\"$MEMORY_EXHAUSTION_BASE_CONTAINER_THRESHOLD_PERCENT\" \
     -e MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM=\"$MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM\" \
     -e MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM_METHOD=\"$MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM_METHOD\" \
-    \"$IMAGE_NAME_CONTAINER\" sleep infinity"
+    \"$IMAGE_NAME_CONTAINER\" ${MEMORY_EXHAUSTION_BASE_CONTAINER_COMMAND:-sleep infinity}"
 
     # Echo the command to the screen
     echo "Executing: $PODMAN_CMD"
@@ -158,6 +160,7 @@ create_additional_containers() {
                          --name \"$additional_container_name\" \
                          --net=host \
                          --privileged \
+                         ${PODMAN_RUN_EXTRA_OPTIONS:-} \
                          $IMAGE_NAME_CONTAINER \
                          sleep infinity"
 
@@ -189,7 +192,7 @@ cleanup_nested_containers() {
 cleanup_initial_container() {
     echo "INFO: Cleaning up container $MEMORY_EXHAUSTION_BASE_CONTAINER_NAME"
 
-    STOP_CONTAINER_CMD="podman stop \"$MEMORY_EXHAUSTION_BASE_CONTAINER_NAME\""
+    STOP_CONTAINER_CMD="podman stop -t \"${TIMEOUT_PODMAN_STOP_CONTAINER:-5}\" \"$MEMORY_EXHAUSTION_BASE_CONTAINER_NAME\""
     REMOVE_CONTAINER_CMD="podman rm \"$MEMORY_EXHAUSTION_BASE_CONTAINER_NAME\" --force"
 
     if eval "$STOP_CONTAINER_CMD"; then
