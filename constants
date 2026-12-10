@@ -35,41 +35,82 @@ FEATURE_DISABLED=false
 
 ###############################################################################
 # Description:
+# Verbosity of the tool. (true or false)
+: "${VERBOSE:=${FEATURE_DISABLED}}"
+###############################################################################
+
+###############################################################################
+# Description:
 # Define packager installer inside the containers. i.e: dnf, apt, etc.
-#PACKAGER_INSTALLER="dnf"
+: "${PACKAGER_INSTALLER:=dnf}"
 ###############################################################################
 
 ###############################################################################
 # Description:
 # Define packager installer extra flags
-#PACKAGER_INSTALLER_EXTRA_FLAGS=""
+: "${PACKAGER_INSTALLER_EXTRA_FLAGS:=}"
 ###############################################################################
 
 ###############################################################################
-# Description
-# Define Image Name
-#IMAGE_NAME_CONTAINER="alpine"
-#IMAGE_NAME_CONTAINER="quay.io/centos-sig-automotive/automotive-osbuild"
-#IMAGE_COMMAND="sleep 3600"
+# Description:
+# Define Image Name and the command the container executes
+: "${IMAGE_NAME_CONTAINER:=centos:stream9}"
+: "${IMAGE_COMMAND:=sleep 3600}"
 ###############################################################################
 
-
 ###############################################################################
-# Description
+# Description:
 # Number of containers to trigger. Default 10
-# NUMBER_OF_CONTAINERS=5
+: "${NUMBER_OF_CONTAINERS:=10}"
 ###############################################################################
 
 ###############################################################################
-# Description
-# Remove podman volume, network and containers created as soon the program finish. Default: false
-#CLEANUP="${FEATURE_DISABLED}"
+# Description:
+# Remove podman volume, network and containers created as soon the program
+# finish. (true or false)
+: "${CLEANUP:=${FEATURE_DISABLED}}"
 ###############################################################################
 
 ###############################################################################
-# Description
+# Description:
 # Extra packages to install in the containers
 #EXTRA_PACKAGES_TO_INSTALL="vim podman"
+###############################################################################
+
+###############################################################################
+# Description:
+# List current state of network, storage and containers. (true or false)
+: "${LIST_CURRENT_STATE:=${FEATURE_DISABLED}}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Controls how many containers are started/stopped in each batch.
+: "${BATCH_SIZE:=16}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Specify the number of seconds to wait before forcibly stopping a container.
+: "${TIMEOUT_PODMAN_STOP_CONTAINER:=5}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Wait time for containers starting OR removal (internal, not an env knob)
+TIMEOUT_WAITING_ACTIONS=300 # 5 minutes
+###############################################################################
+
+###############################################################################
+# Description:
+# A comma separated check for systemd services which should be enabled.
+: "${SERVICE_MUST_BE_ENABLED:=}"
+###############################################################################
+
+###############################################################################
+# Description:
+# A comma separated check for systemd services which should be disabled.
+: "${SERVICE_MUST_BE_DISABLED:=}"
 ###############################################################################
 
 ###########################################################
@@ -77,64 +118,38 @@ FEATURE_DISABLED=false
 ###########################################################
 
 ###############################################################################
-# Description
-# Disk exhaustion test options
+# Description:
+# Disk exhaustion test options (consumed by disk-exhaustion script)
 #DISK_EXHAUSTION="${FEATURE_ENABLED}"
-#DISK_EXHAUSTION_THRESHOLD_PERCENT=95 # The threshold percentage for disk usage to trigger additional container creation
-#DISK_EXHAUSTION_QUOTA_GB=1           # The size of the disk quota in gigabytes
-#DISK_EXHAUSTION_WRITE_SIZE_MB=100    # The size of the write operations in megabytes
-#DISK_EXHAUSTION_DISK_FILE="/tmp/disk_exhaustion_test.img"  # The file to use for the loopback device
-#DISK_EXHAUSTION_MOUNT_POINT="/mnt/test_volume"  # The mount point inside the container
+#DISK_EXHAUSTION_THRESHOLD_PERCENT=95
+#DISK_EXHAUSTION_QUOTA_GB=1
+#DISK_EXHAUSTION_WRITE_SIZE_MB=100
+#DISK_EXHAUSTION_DISK_FILE="/tmp/disk_exhaustion_test.img"
+#DISK_EXHAUSTION_MOUNT_POINT="/mnt/test_volume"
 ###############################################################################
 
 ###############################################################################
-# Description
+# Description:
 # Memory exhaustion test options
 #MEMORY_EXHAUSTION="${FEATURE_ENABLED}"
 #MEMORY_EXHAUSTION_BASE_CONTAINER_NAME="memory_eater_base_container"
-#MEMORY_EXHAUSTION_BASE_CONTAINER_MEMORY_LIMIT=512m     # Memory limit for the main container
-#MEMORY_EXHAUSTION_BASE_CONTAINER_THRESHOLD_PERCENT=30  # PERCENT threshold for memory usage to trigger additional NESTED containers creation, in this case 30%
+#MEMORY_EXHAUSTION_BASE_CONTAINER_MEMORY_LIMIT=512m
+#MEMORY_EXHAUSTION_BASE_CONTAINER_THRESHOLD_PERCENT=30
 #MEMORY_EXHAUSTION_BASE_CONTAINER_WAIT_TIME_BEFORE_STOPPING_NESTED_CONTAINERS_IN_SEC=5
 #MEMORY_EXHAUSTION_BASE_CONTAINER_SCRIPT_EXHAUST_MEMORY=exhaustion-memory-engine-stressor
 #MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM=1
 #MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_VM_METHOD=write64
 #MEMORY_EXHAUSTION_BASE_CONTAINER_STRESS_NG_TIMEOUT=60s
-###############################################################################
-
-###############################################################################
-# Description
-# List current state of network, storage and containers. (true or false) Default: false
-LIST_CURRENT_STATE="${FEATURE_DISABLED}"
-###############################################################################
-
-###############################################################################
-# Description
-# Controls how many containers are started/stopped in each batch.
-BATCH_SIZE=16
-###############################################################################
-
-###############################################################################
-# Description
-# Specify the number of seconds to wait before forcibly stopping a container. Default is 10
-TIMEOUT_PODMAN_STOP_CONTAINER=5
-###############################################################################
-
-###############################################################################
-# Description
-# Wait time for containers starting OR removal
-TIMEOUT_WAITING_ACTIONS=300 # 5 minutes
-###############################################################################
-
-###############################################################################
-# Description
-# A comma separated check for systemd services which should be enabled.
-#SERVICE_MUST_BE_ENABLED=
-###############################################################################
-
-###############################################################################
-# Description
-# A comma separated check for systemd services which should be disabled.
-#SERVICE_MUST_BE_DISABLED=
+#
+# Extra options appended to every "podman run" (base and nested containers).
+#PODMAN_RUN_EXTRA_OPTIONS="--init"
+#
+# Extra volume mounts appended to the base container "podman run"
+# (space separated -v arguments).
+#MEMORY_EXHAUSTION_BASE_CONTAINER_EXTRA_MOUNTS="-v /path/on/host:/test:ro"
+#
+# Command executed by the base container (default: sleep infinity).
+#MEMORY_EXHAUSTION_BASE_CONTAINER_COMMAND="/test/loop-with-trap.sh"
 ###############################################################################
 
 ###########################################################
@@ -142,45 +157,51 @@ TIMEOUT_WAITING_ACTIONS=300 # 5 minutes
 ###########################################################
 
 ###############################################################################
-# Description
+# Description:
 # cgroup name for engine-stressor
 CGROUP_NAME="engine_stressor"
 ###############################################################################
 
 ###############################################################################
-# Description
+# Description:
 # Path to engine-stressor cgroup
 CGROUP_NAME_PATH="/sys/fs/cgroup/"${CGROUP_NAME}""
 ###############################################################################
 
 ###############################################################################
-# Description
+# Description:
 # Path for the cgroup general controllers
 CGROUP_CONTROLLERS_PATH="/sys/fs/cgroup/cgroup.controllers"
 ###############################################################################
 
 ###############################################################################
-# Description
-# Max memory per container in the cgroup
-#MEMORY_MAX_PER_CONTAINER="256M"      # i.e: 256M, 512M, 1G, 16G, 32G
+# Description:
+# Max memory per container in the cgroup. i.e: 256M, 512M, 1G, 16G, 32G
+: "${MEMORY_MAX_PER_CONTAINER:=256M}"
 ###############################################################################
 
 ###############################################################################
-# Description
-# Total memory set for the cgroup namespace
-TOTAL_MEMORY_FOR_THE_NAMESPACE="1G"    # i.e: 256M, 512M, 1G, 16G, 32G
+# Description:
+# Total memory set for the cgroup namespace. i.e: 256M, 512M, 1G, 16G, 32G
+: "${TOTAL_MEMORY_FOR_THE_NAMESPACE:=1G}"
 ###############################################################################
 
 ###############################################################################
-# Description
+# Description:
 # Array which contain the cgroupv2 resources used in the tool. i.e: memory, cpu, io
 CGROUP_USED_CONTROLLERS=("memory", "cpu", "io")
 ###############################################################################
 
 ###############################################################################
-# Description
+# Description:
 # Just a random name that will be added a number after: i.e: text_container_X
-#BASE_NAME_FOR_CONTAINERS="test_container_"
+: "${BASE_NAME_FOR_CONTAINERS:=test_container_}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Path mounted as data volume inside the containers
+: "${VOLUME_PATH:=/data}"
 ###############################################################################
 
 ######################################################################
@@ -192,7 +213,7 @@ CGROUP_USED_CONTROLLERS=("memory", "cpu", "io")
 ######################################################################
 
 ######################################################################
-# Description
+# Description:
 # Set DNS Server as param when creating a new podman network
 # NETWORK_DNS_SERVER="8.8.8.8"
 ######################################################################
@@ -206,7 +227,7 @@ CGROUP_USED_CONTROLLERS=("memory", "cpu", "io")
 ######################################################################
 
 ######################################################################
-# Description
+# Description:
 # SELinux mode expected in the container
 #SELINUX_STATUS_MUST_BE="Enforcing"
 ######################################################################
@@ -219,64 +240,10 @@ CGROUP_USED_CONTROLLERS=("memory", "cpu", "io")
 ############  START - STRESS definitions #############################
 ######################################################################
 
-###############################################################################
-# Description
-# Number of CPU workers (threads) to stress (optional)
-#STRESS_CPU="6"
-###############################################################################
-
-###############################################################################
-# Description
-# Number of disk workers (threads) to stress (optional)
-#STRESS_DISK="8"
-###############################################################################
-
-###############################################################################
-# Description
-# Size of the temporary file for disk stress (optional)
-#STRESS_DISK_SIZE="1G"
-###############################################################################
-
-###############################################################################
-# Description
-# Memory to be stressed in each container (optional)
-#STRESS_MEMORY="1G"
-###############################################################################
-
-###############################################################################
-# Description
-# Duration to stress (REQUIRED IF: any STRESS option is set)
-STRESS_TIME="60s"
-###############################################################################
-
-###############################################################################
-# Description
-# If stress-ng tool should run in the container created by the tool. (Default: false)
-# STRESS_NG_SET_TO_RUN=false
-###############################################################################
-
-###############################################################################
-# Description
-# --vm (virtual memory stressor instances)
-STRESS_VM_STRESSOR_INSTANCES=100
-###############################################################################
-
-###############################################################################
-# Description
-# Check if timeout stop sec works in different arguments.
-#SYSTEMD_TIMEOUTSTOPSEC=INFINITY
-###############################################################################
-
-# Check if one variable is set and the other is not
-if [[ (-n "$STRESS_DISK" && -z "$STRESS_DISK_SIZE") || \
-      (-z "$STRESS_DISK" && -n "$STRESS_DISK_SIZE") ]]; then
-    echo -e "FAIL: Error: Both STRESS_DISK and STRESS_DISK_SIZE must be set and not empty if one of them is set."
-    exit 1
-fi
-
-# Check if STRESS_TIME is NOT set but one of STRESS options is configured.
-# In such case, we must fail.
-if [ -z "$STRESS_TIME" ]; then
+# Fail fast if any STRESS option is provided without STRESS_TIME.
+# STRESS_TIME is what keeps the container alive for the whole stress
+# test run, so it must be explicit whenever a stressor is used.
+if [ -z "${STRESS_TIME+x}" ]; then
     if [ -n "${STRESS_MEMORY}" ] ||
        [ -n "${STRESS_CPU}" ] ||
        [ -n "${STRESS_DISK}" ] ||
@@ -290,6 +257,59 @@ if [ -z "$STRESS_TIME" ]; then
         exit 1
     fi
 fi
+
+###############################################################################
+# Description:
+# Number of CPU workers (threads) to stress (optional)
+: "${STRESS_CPU:=}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Number of disk workers (threads) to stress (optional).
+# Must be set together with STRESS_DISK_SIZE: if one is set, both must be.
+: "${STRESS_DISK:=}"
+: "${STRESS_DISK_SIZE:=}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Memory to be stressed in each container (optional)
+: "${STRESS_MEMORY:=}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Duration to stress (REQUIRED IF: any STRESS option is set).
+# Keeps the container alive for the whole stress run.
+: "${STRESS_TIME:=60s}"
+###############################################################################
+
+###############################################################################
+# Description:
+# If stress-ng tool should run in the container created by the tool.
+: "${STRESS_NG_SET_TO_RUN:=false}"
+###############################################################################
+
+###############################################################################
+# Description:
+# --vm (virtual memory stressor instances)
+: "${STRESS_VM_STRESSOR_INSTANCES:=100}"
+###############################################################################
+
+###############################################################################
+# Description:
+# Check if timeout stop sec works in different arguments.
+#SYSTEMD_TIMEOUTSTOPSEC=INFINITY
+###############################################################################
+
+# Check if one variable is set and the other is not
+# (STRESS_DISK / STRESS_DISK_SIZE pair).
+if [[ (-n "$STRESS_DISK" && -z "$STRESS_DISK_SIZE") || \
+      (-z "$STRESS_DISK" && -n "$STRESS_DISK_SIZE") ]]; then
+    echo -e "FAIL: Error: Both STRESS_DISK and STRESS_DISK_SIZE must be set and not empty if one of them is set."
+    exit 1
+fi
 ###########################################################
 ##############  END - STRESS definitions ##################
 ###########################################################
@@ -297,82 +317,16 @@ fi
 ###########################################################
 ###########################################################
 #
-# Set defaults if user didn't set values
+# Report the effective configuration once all defaults are
+# resolved, so logs always show the values actually in use
+# (environment overrides included).
 #
 ###########################################################
 ###########################################################
-if [ -z "${VERBOSE+x}" ]; then
-    VERBOSE="${FEATURE_DISABLED}"
-fi
-
-if [ -z "${CLEANUP+x}" ]; then
-    CLEANUP="${FEATURE_DISABLED}"
-fi
-
-if [ -z "${PACKAGER_INSTALLER+x}" ]; then
-    PACKAGER_INSTALLER="dnf"
-fi
-
-if [ -z "${PACKAGER_INSTALLER_EXTRA_FLAGS+x}" ]; then
-    PACKAGER_INSTALLER_EXTRA_FLAGS=""
-fi
-
-if [ -z "${VOLUME_PATH+x}" ]; then
-    VOLUME_PATH="/data"
-fi
-
-if [ -z "$STRESS_VM_STRESSOR_INSTANCES" ]; then
-    STRESS_VM_STRESSOR_INSTANCES=1
-fi
-
-if [ -z "${MEMORY_MAX_PER_CONTAINER+x}" ]; then
-    MEMORY_MAX_PER_CONTAINER="256M"
-fi
-
-if [ -z "${TOTAL_MEMORY_FOR_THE_NAMESPACE+x}" ]; then
-    TOTAL_MEMORY_FOR_THE_NAMESPACE="1G"
-fi
-
-if [ -z "${BASE_NAME_FOR_CONTAINERS+x}" ]; then
-    BASE_NAME_FOR_CONTAINERS="test_container_"
-fi
-
-if [ -z "${TIMEOUT_PODMAN_STOP_CONTAINER+x}" ]; then
-    TIMEOUT_PODMAN_STOP_CONTAINER=5
-fi
-
-if [ -z "${CGROUP_NAME+x}" ]; then
-    CGROUP_NAME="engine_stressor"
-fi
-
-if [ -z "${IMAGE_NAME_CONTAINER+x}" ]; then
-    IMAGE_NAME_CONTAINER="centos:stream9"
-fi
-
-if [ -z "${IMAGE_COMMAND+x}" ]; then
-    IMAGE_COMMAND="sleep 3600"
-fi
-
-if [ -z "${LIST_CURRENT_STATE+x}" ]; then
-    LIST_CURRENT_STATE="${FEATURE_DISABLED}"
-fi
-
-if [ -z "${BATCH_SIZE+x}" ]; then
-    BATCH_SIZE=16
-fi
-
-if [ -z "${NUMBER_OF_CONTAINERS+x}" ]; then
-    NUMBER_OF_CONTAINERS=10
-fi
-
-if [ -z "${STRESS_NG_SET_TO_RUN+x}" ]; then
-    STRESS_NG_SET_TO_RUN=false
-fi
-
-if [ -z "${SERVICE_MUST_BE_ENABLED+x}" ]; then
-    SERVICE_MUST_BE_ENABLED=""
-fi
-
-if [ -z "${SERVICE_MUST_BE_DISABLED+x}" ]; then
-    SERVICE_MUST_BE_DISABLED=""
-fi
+echo "INFO: effective configuration:"
+echo "  BATCH_SIZE=${BATCH_SIZE}  NUMBER_OF_CONTAINERS=${NUMBER_OF_CONTAINERS}"
+echo "  TIMEOUT_PODMAN_STOP_CONTAINER=${TIMEOUT_PODMAN_STOP_CONTAINER}  TIMEOUT_WAITING_ACTIONS=${TIMEOUT_WAITING_ACTIONS}"
+echo "  TOTAL_MEMORY_FOR_THE_NAMESPACE=${TOTAL_MEMORY_FOR_THE_NAMESPACE}  MEMORY_MAX_PER_CONTAINER=${MEMORY_MAX_PER_CONTAINER}"
+echo "  STRESS_VM_STRESSOR_INSTANCES=${STRESS_VM_STRESSOR_INSTANCES}  STRESS_TIME=${STRESS_TIME}"
+echo "  IMAGE_NAME_CONTAINER=${IMAGE_NAME_CONTAINER}  IMAGE_COMMAND=${IMAGE_COMMAND}"
+echo "  CLEANUP=${CLEANUP}  VERBOSE=${VERBOSE}  LIST_CURRENT_STATE=${LIST_CURRENT_STATE}"
